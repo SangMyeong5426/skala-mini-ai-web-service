@@ -59,7 +59,7 @@ SKALA Full-Stack Engineering · AI 웹 서비스 설계 Mini-project(3일) · 5�
 - **추천(`PACKING_LIST`)**: 여행 조건, 현재 내 목록, Open-Meteo 날씨(16일 이내는 예보, 넘으면 계절 예보)를 넣어 후보를 만든다. 추천을 만드는 것만으로는 내 목록과 완료율이 바뀌지 않는다. 사용자가 고른 후보만 미완료로 추가된다.
 - **검수**: `GET /api/trips/{tripId}/inspection` 한 번으로 준비 상태, 예상 무게, 반입 판정을 받는다. 완료율은 내 목록의 완료 항목 수를 전체 항목 수로 나눈 값이고, 무게는 실제 완료 항목만 더한다.
 - **반입 판정**: 규칙 엔진(`RuleEngine`)이 `transport_rules` 표로 판정한다. 모델은 물품과 속성을 뽑고 판정을 설명할 뿐 판정값을 정하지 않는다.
-- **서버가 다시 검사**: Structured Outputs(`strict`)는 응답의 모양만 지킨다. 서버가 `photoId`, 이름, 수량(1~99), 신뢰도(0~1)를 다시 검사하고, 신뢰도 구간(HIGH·MEDIUM·LOW)은 서버가 매긴다.
+- **서버가 다시 검사**: Structured Outputs(`strict`)는 응답의 모양만 지킨다. 서버가 `photoId`, 이름, 수량(1\~99), 신뢰도(0\~1)를 다시 검사하고, 신뢰도 구간(HIGH·MEDIUM·LOW)은 서버가 매긴다.
 
 ## 주요 기능
 
