@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>화면, 백엔드, DB와 AI 연결</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #F7F7F8; color: #111113; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1040px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+      text-transform: uppercase; color: #6B6B73; margin-bottom: 0.5rem; }
+    h1 { font-family: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif; font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: #111113; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">시스템 구성 · 로컬 실행 기준</p>
+    <h1>화면, 백엔드, DB와 AI 연결</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+        <title id="architecture-title">화면, 백엔드, DB와 AI 연결</title>
+        <desc id="architecture-desc">React 화면이 Spring Boot 백엔드의 Spring Security를 거쳐 Controller·Service·Repository로 들어가고 PostgreSQL(Supabase)에 저장한다. AI 작업은 AiJobRunner가 비동기로 돌리며 AiClient가 OpenAI 또는 Mock을 부른다. 반입 판정은 규칙 엔진이, 날씨는 AiClient가 Open-Meteo에서 받는다.</desc>
+        <defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6B6B73"/></marker><marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5E4460"/></marker><marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2459D6"/></marker></defs>
+        <rect width="100%" height="100%" fill="#F7F7F8"/>
+        <path d="M 200,156 H 296" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 384,184 V 216" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 384,272 V 304" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 384,360 V 440" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 472,244 H 504" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 592,216 V 184" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 592,272 V 304" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 592,360 V 440" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 680,320 H 712 Q 720,320 720,312 V 268 Q 720,260 728,260 H 760" fill="none" stroke="#2459D6" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M 680,344 H 712 Q 720,344 720,352 V 396 Q 720,404 728,404 H 760" fill="none" stroke="#2459D6" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="209" y="138" width="78" height="16" rx="2" fill="#F7F7F8"/>
+        <text x="248" y="150" fill="#5E5E66" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">HTTP · JSON</text>
+        <rect x="596" y="392" width="60" height="16" rx="2" fill="#F7F7F8"/>
+        <text x="626" y="404" fill="#5E5E66" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">사진 읽기</text>
+        <rect x="405" y="392" width="30" height="16" rx="2" fill="#F7F7F8"/>
+        <text x="420" y="404" fill="#5E5E66" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">SQL</text>
+        <rect x="272" y="88" width="432" height="296" rx="8" fill="rgba(17,17,19,0.02)" stroke="rgba(17,17,19,0.25)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="284" y="106" fill="#6B6B73" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.12em">BACKEND · SPRING BOOT 4.1.1 · :8080</text>
+        <rect x="40" y="128" width="160" height="56" rx="20" fill="#F7F7F8"/>
+        <rect x="40" y="128" width="160" height="56" rx="20" fill="rgba(17,17,19,0.03)" stroke="rgba(17,17,19,0.3)" stroke-width="1"/>
+        <text x="120" y="153" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">React 화면</text>
+        <text x="120" y="171" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">Vite · :5173</text>
+        <rect x="296" y="128" width="176" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="296" y="128" width="176" height="56" rx="6" fill="#FFFFFF" stroke="#111113" stroke-width="1"/>
+        <text x="384" y="153" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">Spring Security</text>
+        <text x="384" y="171" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">서버 세션 · CSRF</text>
+        <rect x="296" y="216" width="176" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="296" y="216" width="176" height="56" rx="6" fill="#FFFFFF" stroke="#111113" stroke-width="1"/>
+        <text x="384" y="241" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">Controller · Service</text>
+        <text x="384" y="259" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">API 30개 · 소유권 확인</text>
+        <rect x="296" y="304" width="176" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="296" y="304" width="176" height="56" rx="6" fill="#FFFFFF" stroke="#111113" stroke-width="1"/>
+        <text x="384" y="329" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">Repository</text>
+        <text x="384" y="347" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">Spring Data JPA</text>
+        <rect x="504" y="128" width="176" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="504" y="128" width="176" height="56" rx="6" fill="rgba(17,17,19,0.03)" stroke="rgba(17,17,19,0.3)" stroke-width="1"/>
+        <text x="592" y="153" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">규칙 엔진</text>
+        <text x="592" y="171" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">RuleEngine · 반입 판정</text>
+        <rect x="504" y="216" width="176" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="504" y="216" width="176" height="56" rx="6" fill="#FFFFFF" stroke="#111113" stroke-width="1"/>
+        <text x="592" y="241" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">AiJobRunner</text>
+        <text x="592" y="259" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">@Async · 가상 스레드</text>
+        <rect x="504" y="304" width="176" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="504" y="304" width="176" height="56" rx="6" fill="rgba(94,68,96,0.08)" stroke="#5E4460" stroke-width="1"/>
+        <text x="592" y="329" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">AiClient</text>
+        <text x="592" y="345" fill="#6B6B73" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">OpenAiClient · MockAiClient</text>
+        <rect x="296" y="440" width="176" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="296" y="440" width="176" height="56" rx="6" fill="rgba(17,17,19,0.05)" stroke="#111113" stroke-width="1"/>
+        <text x="384" y="465" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">PostgreSQL 17</text>
+        <text x="384" y="483" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">Supabase · 테이블 12개</text>
+        <rect x="504" y="440" width="176" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="504" y="440" width="176" height="56" rx="6" fill="rgba(17,17,19,0.05)" stroke="#111113" stroke-width="1"/>
+        <text x="592" y="465" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">업로드 폴더</text>
+        <text x="592" y="483" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">UPLOAD_DIR · 로컬 디스크</text>
+        <rect x="760" y="232" width="160" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="760" y="232" width="160" height="56" rx="6" fill="rgba(36,89,214,0.05)" stroke="#2459D6" stroke-width="1"/>
+        <text x="840" y="257" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">OpenAI API</text>
+        <text x="840" y="275" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">AI_PROVIDER=openai</text>
+        <rect x="760" y="376" width="160" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="760" y="376" width="160" height="56" rx="6" fill="rgba(36,89,214,0.05)" stroke="#2459D6" stroke-width="1"/>
+        <text x="840" y="401" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">Open-Meteo</text>
+        <text x="840" y="419" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">추천용 날씨 · 키 없음</text>
+        <line x1="40" y1="540" x2="920" y2="540" stroke="rgba(17,17,19,0.1)" stroke-width="0.8"/>
+        <rect x="40" y="560" width="28" height="16" rx="8" fill="rgba(17,17,19,0.03)" stroke="rgba(17,17,19,0.3)" stroke-width="1"/>
+        <text x="76" y="573" fill="#6B6B73" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">화면</text>
+        <rect x="128" y="560" width="28" height="16" rx="3" fill="#FFFFFF" stroke="#111113" stroke-width="1"/>
+        <text x="164" y="573" fill="#6B6B73" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">백엔드 구성 요소</text>
+        <rect x="283" y="560" width="28" height="16" rx="3" fill="rgba(94,68,96,0.08)" stroke="#5E4460" stroke-width="1"/>
+        <text x="319" y="573" fill="#6B6B73" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">AI 확장 지점</text>
+        <rect x="417" y="560" width="28" height="16" rx="3" fill="rgba(17,17,19,0.05)" stroke="#111113" stroke-width="1"/>
+        <text x="453" y="573" fill="#6B6B73" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">저장소</text>
+        <rect x="517" y="560" width="28" height="16" rx="3" fill="rgba(36,89,214,0.05)" stroke="#2459D6" stroke-width="1"/>
+        <text x="553" y="573" fill="#6B6B73" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">외부 API</text>
+        <path d="M 630,568 H 658" fill="none" stroke="#2459D6" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="666" y="573" fill="#6B6B73" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">외부 호출</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

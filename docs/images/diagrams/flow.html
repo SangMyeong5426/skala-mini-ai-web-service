@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>가방 사진 한 장이 검수 결과가 되기까지</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #F7F7F8; color: #111113; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1040px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+      text-transform: uppercase; color: #6B6B73; margin-bottom: 0.5rem; }
+    h1 { font-family: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif; font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: #111113; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">핵심 흐름 · 짐 사진 검수</p>
+    <h1>가방 사진 한 장이 검수 결과가 되기까지</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 880" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="flow-title flow-desc">
+        <title id="flow-title">가방 사진 한 장이 검수 결과가 되기까지</title>
+        <desc id="flow-desc">로그인과 여행 등록 뒤 짐 사진을 올리면 BAG_CHECK 작업이 202로 접수되고, 화면은 작업 상태를 폴링한다. 인식 물품은 승인 없이 내 목록에 완료로 자동 등록되고, PACKING_LIST 추천 가운데 고른 후보만 미완료로 추가된다. 실제 완료를 체크하면 검수 화면이 준비 상태, 예상 무게, 규칙 엔진의 반입 판정을 함께 보인다.</desc>
+        <defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6B6B73"/></marker><marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5E4460"/></marker><marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2459D6"/></marker></defs>
+        <rect width="100%" height="100%" fill="#F7F7F8"/>
+        <path d="M 480,88 V 120" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 480,176 V 208" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 480,264 V 296" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 480,352 V 384" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 480,440 V 472" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 480,528 V 560" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 480,640 V 672" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 480,728 V 760" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 560,324 H 680" fill="none" stroke="#2459D6" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow-link)"/>
+        <path d="M 780,352 V 376" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 400,316 H 158 Q 150,316 150,324 V 384" fill="none" stroke="#2459D6" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M 400,500 H 158 Q 150,500 150,492 V 440" fill="none" stroke="#2459D6" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M 570,600 H 680" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 780,628 V 692 Q 780,700 772,700 H 560" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 680,788 H 560" fill="none" stroke="#6B6B73" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="500" y="360" width="48" height="16" rx="2" fill="#F7F7F8"/>
+        <text x="524" y="372" fill="#5E5E66" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">완료 뒤</text>
+        <rect x="494" y="648" width="72" height="16" rx="2" fill="#F7F7F8"/>
+        <text x="530" y="660" fill="#5E5E66" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">고르지 않음</text>
+        <rect x="592" y="306" width="57" height="16" rx="2" fill="#F7F7F8"/>
+        <text x="620" y="318" fill="#5E5E66" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">202 접수</text>
+        <rect x="609" y="582" width="32" height="16" rx="2" fill="#F7F7F8"/>
+        <text x="625" y="594" fill="#5E5E66" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">고름</text>
+        <rect x="400" y="40" width="160" height="48" rx="20" fill="#F7F7F8"/>
+        <rect x="400" y="40" width="160" height="48" rx="20" fill="rgba(17,17,19,0.03)" stroke="rgba(17,17,19,0.3)" stroke-width="1"/>
+        <text x="480" y="61" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">로그인 · 회원가입</text>
+        <text x="480" y="79" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">S-00</text>
+        <rect x="400" y="120" width="160" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="400" y="120" width="160" height="56" rx="6" fill="#FFFFFF" stroke="#111113" stroke-width="1"/>
+        <text x="480" y="145" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">여행 등록</text>
+        <text x="480" y="163" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">S-02 · 일정·목적지·가방</text>
+        <rect x="400" y="208" width="160" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="400" y="208" width="160" height="56" rx="6" fill="#FFFFFF" stroke="#111113" stroke-width="1"/>
+        <text x="480" y="233" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">짐 사진 등록</text>
+        <text x="480" y="251" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">S-03 · 여러 장 업로드</text>
+        <rect x="400" y="296" width="160" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="400" y="296" width="160" height="56" rx="6" fill="rgba(94,68,96,0.08)" stroke="#5E4460" stroke-width="1"/>
+        <text x="480" y="321" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">사진 물품 인식</text>
+        <text x="480" y="337" fill="#6B6B73" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">BAG_CHECK</text>
+        <rect x="400" y="384" width="160" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="400" y="384" width="160" height="56" rx="6" fill="#FFFFFF" stroke="#111113" stroke-width="1"/>
+        <text x="480" y="409" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">내 목록에 자동 등록</text>
+        <text x="480" y="427" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">S-04 · 승인 없이 완료</text>
+        <rect x="400" y="472" width="160" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="400" y="472" width="160" height="56" rx="6" fill="rgba(94,68,96,0.08)" stroke="#5E4460" stroke-width="1"/>
+        <text x="480" y="497" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">추가 준비물 추천</text>
+        <text x="480" y="513" fill="#6B6B73" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PACKING_LIST</text>
+        <polygon points="480,560 570,600 480,640 390,600" fill="#F7F7F8"/>
+        <polygon points="480,560 570,600 480,640 390,600" fill="#FFFFFF" stroke="#111113" stroke-width="1"/>
+        <text x="480" y="596" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">추천 후보를</text>
+        <text x="480" y="612" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">고르는가?</text>
+        <rect x="400" y="672" width="160" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="400" y="672" width="160" height="56" rx="6" fill="#FFFFFF" stroke="#111113" stroke-width="1"/>
+        <text x="480" y="697" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">실제 완료 체크</text>
+        <text x="480" y="715" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">S-05 · 내 체크리스트</text>
+        <rect x="400" y="760" width="160" height="56" rx="20" fill="#F7F7F8"/>
+        <rect x="400" y="760" width="160" height="56" rx="20" fill="rgba(17,17,19,0.03)" stroke="rgba(17,17,19,0.3)" stroke-width="1"/>
+        <text x="480" y="785" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">검수 결과</text>
+        <text x="480" y="803" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">준비 상태 · 무게 · 반입</text>
+        <rect x="680" y="296" width="200" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="680" y="296" width="200" height="56" rx="6" fill="rgba(36,89,214,0.05)" stroke="#2459D6" stroke-width="1"/>
+        <text x="780" y="321" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">작업 상태 폴링</text>
+        <text x="780" y="337" fill="#6B6B73" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">GET /api/ai-jobs/{jobId}</text>
+        <rect x="680" y="376" width="200" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="680" y="376" width="200" height="56" rx="6" fill="rgba(17,17,19,0.03)" stroke="rgba(17,17,19,0.3)" stroke-width="1"/>
+        <text x="780" y="401" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">PENDING → COMPLETED</text>
+        <text x="780" y="419" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">실패하면 FAILED</text>
+        <rect x="60" y="384" width="180" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="60" y="384" width="180" height="56" rx="6" fill="rgba(36,89,214,0.05)" stroke="#2459D6" stroke-width="1"/>
+        <text x="150" y="409" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">AiClient</text>
+        <text x="150" y="427" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">openai 또는 mock</text>
+        <rect x="680" y="572" width="200" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="680" y="572" width="200" height="56" rx="6" fill="#FFFFFF" stroke="#111113" stroke-width="1"/>
+        <text x="780" y="597" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">고른 후보만 추가</text>
+        <text x="780" y="615" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">미완료로 내 목록에</text>
+        <rect x="680" y="760" width="200" height="56" rx="6" fill="#F7F7F8"/>
+        <rect x="680" y="760" width="200" height="56" rx="6" fill="rgba(17,17,19,0.03)" stroke="rgba(17,17,19,0.3)" stroke-width="1"/>
+        <text x="780" y="785" fill="#111113" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">규칙 엔진</text>
+        <text x="780" y="803" fill="#6B6B73" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">transport_rules로 판정</text>
+        <line x1="40" y1="824" x2="920" y2="824" stroke="rgba(17,17,19,0.1)" stroke-width="0.8"/>
+        <rect x="40" y="844" width="28" height="16" rx="8" fill="rgba(17,17,19,0.03)" stroke="rgba(17,17,19,0.3)" stroke-width="1"/>
+        <text x="76" y="857" fill="#6B6B73" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">시작 · 끝</text>
+        <rect x="152" y="844" width="28" height="16" rx="3" fill="#FFFFFF" stroke="#111113" stroke-width="1"/>
+        <text x="188" y="857" fill="#6B6B73" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">단계</text>
+        <polygon points="256,844 272,852 256,860 240,852" fill="#FFFFFF" stroke="#111113" stroke-width="1"/>
+        <text x="280" y="857" fill="#6B6B73" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">분기</text>
+        <rect x="332" y="844" width="28" height="16" rx="3" fill="rgba(94,68,96,0.08)" stroke="#5E4460" stroke-width="1"/>
+        <text x="368" y="857" fill="#6B6B73" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">AI 작업</text>
+        <rect x="438" y="844" width="28" height="16" rx="3" fill="rgba(36,89,214,0.05)" stroke="#2459D6" stroke-width="1"/>
+        <text x="474" y="857" fill="#6B6B73" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">AI 연결 · 폴링</text>
+        <path d="M 580,852 H 608" fill="none" stroke="#2459D6" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="616" y="857" fill="#6B6B73" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">AI 호출</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,301 +1,267 @@
-# skala-mini-ai-web-service
+<div align="center">
 
-> SKALA Full-Stack Engineering — **AI 웹 서비스 설계 Mini-project** (3일)
+# 짐싸조
 
-**짐을 다 싸고도 뭘 빠뜨렸는지 확신하지 못하는 여행자가, 가방 사진 한 장으로
-준비 상태·예상 무게·기내 반입 가능 여부를 한 번에 확인하는 서비스.**
+**가방 사진 한 장으로 준비 상태, 예상 무게, 기내 반입 가능 여부를 한 번에 확인하는 여행 짐 검수 서비스**
 
-자세한 기획은 [`docs/01-service-plan.md`](docs/01-service-plan.md).
+SKALA Full-Stack Engineering · AI 웹 서비스 설계 Mini-project(3일) · 5조
 
-## 이 프로젝트가 무엇인가
+<img alt="Java 21" src="https://img.shields.io/badge/Java-21-111113?style=flat-square&logo=openjdk&logoColor=white">
+<img alt="Spring Boot 4.1.1" src="https://img.shields.io/badge/Spring%20Boot-4.1.1-6DB33F?style=flat-square&logo=springboot&logoColor=white">
+<img alt="PostgreSQL 17" src="https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white">
+<img alt="React 19" src="https://img.shields.io/badge/React-19.2-61DAFB?style=flat-square&logo=react&logoColor=black">
+<img alt="TypeScript 6" src="https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white">
+<img alt="Vite 8" src="https://img.shields.io/badge/Vite-8.2-646CFF?style=flat-square&logo=vite&logoColor=white">
+<img alt="OpenAI" src="https://img.shields.io/badge/AI-OpenAI%20%C2%B7%20Mock-111113?style=flat-square&logo=openai&logoColor=white">
 
-**지금 AI 기능을 만드는 프로젝트가 아니다.** 나중에 AI가 들어와도 구조를 다시
-설계하지 않아도 되는 웹 서비스, 즉 **AI-Ready Web Service를 설계**하는 것이 목표다.
+[소개](#소개) · [동작 방식](#동작-방식) · [주요 기능](#주요-기능) · [시스템 구성](#시스템-구성) · [데이터 모델](#데이터-모델) · [저장소 구조](#저장소-구조) · [시작하기](#시작하기) · [검증](#검증) · [측정 기록](#측정-기록) · [설계 산출물](#설계-산출물) · [팀](#팀) · [개발 타임라인](#개발-타임라인)
 
-3일차 발표는 완성된 앱을 보여주는 자리가 아니라, **"우리 팀의 설계가 얼마나
-논리적이고 확장성 있는가"를 설득하는 Tech Talk**다. 그래서 이 저장소의 주된
-산출물은 코드가 아니라 [`docs/`](docs/)의 설계 문서다.
+</div>
+
+## 소개
+
+짐을 다 싸고도 뭘 빠뜨렸는지 확신하지 못하는 여행자를 위한 서비스다. 짐 사진을 올리면 AI가 물품을 알아보고 내 체크리스트에 올린다. 빠진 준비물은 따로 추천하고, 검수 화면에서 준비 상태, 예상 무게, 물품별 반입 판정을 함께 보인다.
+
+이 과제의 목표는 AI 기능 자체보다 **AI-Ready 웹 서비스 설계**다. 나중에 실제 AI를 붙여도 화면, API, DB 구조를 다시 설계하지 않도록 AI가 들어올 자리를 미리 비워 둔다.
+
+### 풀려는 문제
+
+| 문제 | 지금 하는 방식 | 불편한 점 |
+| --- | --- | --- |
+| 준비물 누락 | 블로그 체크리스트나 지난 여행 메모를 베낀다 | 여행 유형과 기간마다 목록을 새로 만들어야 한다 |
+| 반복 확인 | 다 싼 가방을 몇 번씩 다시 연다 | 무엇을 넣었는지 기억나지 않는다 |
+| 반입 규정 혼란 | 물품마다 검색한다 | 기내·위탁 기준이 물품과 항공사마다 달라 판단이 어렵다 |
+| 초과 중량 | 공항 저울에서 처음 안다 | 그때는 이미 늦다 |
 
 ### AI-Ready 4대 원칙
 
-| 원칙 | 뜻 | 이 저장소에서 |
+| 원칙 | 이 저장소에서 |
+| --- | --- |
+| Interface First | 실제 AI든 Mock이든 같은 엔드포인트와 응답 스키마를 쓴다. 화면은 바뀌지 않는다 |
+| Structured Data | AI 출력 한 항목이 DB 한 행과 같은 모양이다. 작업 입출력은 `ai_jobs`의 `jsonb` 칸에 남는다 |
+| Asynchronous Pipeline | `POST /api/ai-jobs`가 `202`와 작업 ID를 바로 돌려주고, 화면은 `GET /api/ai-jobs/{jobId}`를 폴링한다 |
+| Security & Config Isolation | API 키, 모델명, temperature를 `backend/.env`에서 읽는다. 저장소에는 `.env.example`만 있다 |
+
+> [!NOTE]
+> - 교육 과정의 3일짜리 설계 과제이며 실제 운영 서비스가 아니다. 시드 데이터(여행, 체크리스트, 데모 사진 2장)는 시연용이다.
+> - 외부 로그인, 이메일 인증, 비밀번호 재설정, 자동 로그인, 챗봇 대화 이력 저장, 가족·단체 기능, 항공권 예약 연동, 실시간 카메라 검수는 범위 밖이다.
+> - AI는 미설정 기본값이 Mock이다. `AI_PROVIDER=openai`여도 예상 무게(`WEIGHT_ESTIMATE`)와 여행 없이 여는 챗봇의 `RULE_CHECK`는 Mock으로 답한다.
+
+## 동작 방식
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.png">
+  <img src="docs/images/flow.png" alt="핵심 흐름도. 로그인과 여행 등록 뒤 짐 사진을 올리면 BAG_CHECK 작업이 202로 접수되고 화면은 폴링한다. 인식 물품은 승인 없이 내 목록에 완료로 등록되고, PACKING_LIST 추천 중 고른 후보만 미완료로 추가된다. 실제 완료를 체크하면 검수 결과가 준비 상태, 무게, 규칙 엔진의 반입 판정을 보인다" width="100%">
+</picture>
+
+- **사진 물품 인식(`BAG_CHECK`)**: 백엔드가 `photoIds`로 저장된 사진을 읽어 긴 변 1024px JPEG로 줄인 뒤 모델에 보낸다. 요청 본문에 사진 파일을 넣지 않는다.
+- **자동 등록**: 인식 결과 저장과 내 목록 등록(`PHOTO · PREPARED`)을 한 트랜잭션으로 끝낸 뒤에만 작업을 `COMPLETED`로 바꾼다. 저장이 실패하면 작업은 `FAILED`로 남는다. 잘못 인식한 물품은 S-04에서 나중에 고친다.
+- **추천(`PACKING_LIST`)**: 여행 조건, 현재 내 목록, Open-Meteo 날씨(16일 이내는 예보, 넘으면 계절 예보)를 넣어 후보를 만든다. 추천을 만드는 것만으로는 내 목록과 완료율이 바뀌지 않는다. 사용자가 고른 후보만 미완료로 추가된다.
+- **검수**: `GET /api/trips/{tripId}/inspection` 한 번으로 준비 상태, 예상 무게, 반입 판정을 받는다. 완료율은 내 목록의 완료 항목 수를 전체 항목 수로 나눈 값이고, 무게는 실제 완료 항목만 더한다.
+- **반입 판정**: 규칙 엔진(`RuleEngine`)이 `transport_rules` 표로 판정한다. 모델은 물품과 속성을 뽑고 판정을 설명할 뿐 판정값을 정하지 않는다.
+- **서버가 다시 검사**: Structured Outputs(`strict`)는 응답의 모양만 지킨다. 서버가 `photoId`, 이름, 수량(1~99), 신뢰도(0~1)를 다시 검사하고, 신뢰도 구간(HIGH·MEDIUM·LOW)은 서버가 매긴다.
+
+## 주요 기능
+
+| 화면 | 이름 | 하는 일 |
 | --- | --- | --- |
-| **Interface First** | BE가 실제 AI를 부르게 바뀌어도 FE는 그대로 | [`docs/06-api-spec.md`](docs/06-api-spec.md) |
-| **Structured Data** | AI가 읽기 쉬운 JSON 규격을 DB에 미리 반영 | [`docs/05-erd.md`](docs/05-erd.md) |
-| **Asynchronous Pipeline** | AI는 느리다. 비동기 + 상태관리 구조를 미리 | [`docs/06-api-spec.md`](docs/06-api-spec.md) |
-| **Security & Config Isolation** | API 키·모델 파라미터를 코드에서 분리 | `backend/.env.example` |
+| S-00 | 로그인·회원가입 | 닉네임·아이디·비밀번호·이메일로 가입하고, 아이디·비밀번호로 로그인한다. 서버 세션과 CSRF를 쓴다 |
+| S-01 | 홈 · 내 여행 | 진행 중인 여행과 지난 여행 카드 목록 |
+| S-02 | 여행 등록 | 일정, 지역, 목적, 이동수단, 항공사, 가방 입력 |
+| S-03 | 짐 사진 등록 | 여러 장 업로드, 미리보기, 삭제 |
+| S-04 | 인식 결과 · 사후 수정 | 자동 등록된 물품, 수량, 신뢰도. 필요하면 이름·수량·연결을 고친다 |
+| S-05 | 내 체크리스트 · AI 추천 | 왼쪽 내 목록(수정, 삭제, 직접 추가, 완료 체크), 오른쪽 추천 후보(개별·전체 추가) |
+| S-06 | 검수 결과 | 준비 상태, 예상 무게, 반입 판정을 한 화면에 |
+| S-07 | 무게 상세 | 품목별 기여도, 제외 항목, 한도 비교 |
+| S-08 | 반입 규정 상세 | 판정 근거, 출처, 규정 검색(조회 전용) |
+| S-09 | 챗봇 | 어느 화면에서나 여는 모달. 반입 규정을 자연어로 묻는다 |
+| S-10 | 여행 기록 상세 | 지난 여행 조회 |
+| S-11 | 여행 일정 · 캘린더 | 날짜별 항공편, 숙소, 관광 일정 |
+| S-12 | 3D 가방 정리 | 가방 단면 위에 물품을 끌어 놓아 배치하고, 정리 초기화로 되돌린다 |
+
+화면과 경로의 대응은 [`frontend/src/routes.tsx`](frontend/src/routes.tsx)의 `SCREENS`가 정본이다. API는 업무 26개와 인증 4개, 모두 30개이며 [`docs/06-api-spec.md`](docs/06-api-spec.md)에 Method, Path, Status Code를 함께 적었다.
+
+| AI 작업(`jobType`) | 화면 | `AI_PROVIDER=openai`일 때 |
+| --- | --- | --- |
+| `BAG_CHECK` 사진 물품 인식 | S-04 | 실제 비전 모델 |
+| `PACKING_LIST` 추가 준비물 추천 | S-05 | 실제 LLM, Open-Meteo 날씨 포함 |
+| `RULE_CHECK` 반입 규정 | S-06 · S-08 · S-09 | 여행에 연결된 요청은 실제 모델, 여행 없는 챗봇은 Mock. 판정은 어느 쪽이든 규칙 엔진 |
+| `WEIGHT_ESTIMATE` 예상 무게 | S-06 · S-07 | 항상 Mock 품목 범위 + 서버 합산 |
+
+## 시스템 구성
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.png">
+  <img src="docs/images/architecture.png" alt="시스템 구성도. React 화면이 Spring Boot 백엔드의 Spring Security, Controller·Service, Repository를 거쳐 PostgreSQL(Supabase)에 저장한다. AiJobRunner가 AI 작업을 비동기로 돌리고 AiClient가 OpenAI API 또는 Mock을 부르며 Open-Meteo 날씨를 받는다. 반입 판정은 규칙 엔진, 사진은 로컬 업로드 폴더에 둔다" width="100%">
+</picture>
+
+- 엔드포인트는 `POST /api/ai-jobs`와 `GET /api/ai-jobs/{jobId}` 둘뿐이다. AI 작업이 늘어도 `jobType` 값만 는다([ADR 0003](docs/adr/0003-ai-job-endpoint.md)).
+- `AiJobRunner`는 `@Async`로 가상 스레드 위에서 돈다(`spring.threads.virtual.enabled=true`).
+- 실제 AI와 Mock은 `AI_PROVIDER` 한 줄로 바꾼다. 네트워크나 쿼터 문제가 생기면 `mock`으로 되돌리고 백엔드를 다시 띄운다.
+- 사진은 데모가 네트워크에 묶이지 않도록 로컬 디렉터리(`UPLOAD_DIR`)에 둔다. `/uploads/**`도 소유권을 확인한 뒤 내보낸다.
+- 스키마의 주인은 [`database/schema.sql`](database/schema.sql)이다. JPA는 `ddl-auto=validate`로 검증만 하고 테이블을 만들지 않는다.
+
+| 영역 | 기술 |
+| --- | --- |
+| 화면 | React 19.2, TypeScript 6.0, Vite 8.2, React Router 7, oxlint. 상태관리·HTTP 라이브러리 없이 `useState`·Context·`fetch` |
+| 백엔드 | Java 21, Spring Boot 4.1.1, Gradle 9.7.1, Spring Web MVC, Spring Data JPA, Validation, Spring Security, springdoc-openapi 3.1.0, Lombok |
+| 데이터베이스 | PostgreSQL 17(Supabase 팀 공용 DB). 테스트는 인메모리 H2 |
+| AI | OpenAI Chat Completions(`AI_MODEL` 기본 `gpt-4o-mini`), Structured Outputs. SDK 없이 `RestClient`로 부른다 |
+| 외부 API | Open-Meteo(지오코딩, 16일 예보, 계절 예보). API 키가 필요 없다 |
+| CI | GitHub Actions: Backend Build, Frontend Build, PR Policy, Docs Sync |
+
+## 데이터 모델
+
+<img src="docs/images/05-erd.png" alt="ERD. users, trips, trip_itineraries, checklist_items, item_placements, trip_photos, detected_objects, item_detections, item_rule_checks, ai_jobs와 마스터 표 item_weights, transport_rules의 관계" width="100%">
+
+- 테이블은 12개다. 회원(`users`), 마스터 2개(`item_weights`, `transport_rules`), 여행과 그 하위 표, AI 작업(`ai_jobs`)으로 나뉜다.
+- 인식 물품(`detected_objects`)과 체크리스트 항목(`checklist_items`)은 `item_detections`로 N:M 연결한다. 항목별 반입 판정은 `item_rule_checks`에 남는다.
+- `ai_jobs`는 작업 종류, 상태, 입력·출력 `jsonb`, 모델명을 남긴다. 추천 후보는 별도 표 없이 출력 JSON에 두고, 채택한 후보는 서버 필드 `acceptedItemId`로 잇는다.
+- 그림 원본은 [`docs/images/05-erd.puml`](docs/images/05-erd.puml), 설명은 [`docs/05-erd.md`](docs/05-erd.md), 팀 DB용 변경분은 [`database/migrations/`](database/migrations/)에 있다.
 
 ## 저장소 구조
 
-```text
-skala-mini-ai-web-service/
-├── frontend/               React + TS (Vite)       ← Frontend Developer
-│   ├── .env.example
-│   └── README.md
-├── backend/                Java 21 / Spring Boot 4  ← Backend Developer
-│   ├── .env.example
-│   └── README.md
-├── database/               PostgreSQL 스키마         ← Data Architect
-│   ├── schema.sql              테이블 정의(DDL)
-│   ├── seed.sql                데모용 초기 데이터
-│   └── README.md
-├── docs/                   설계 문서 — 주요 산출물
-│   ├── 00-team.md              팀 구성과 R&R
-│   ├── 01-service-plan.md      서비스 기획, 페르소나
-│   ├── 02-use-case.md          Use-Case, AI 확장 지점
-│   ├── 03-wireframe.md         화면 흐름도
-│   ├── 04-architecture.md      시스템 아키텍처
-│   ├── 05-erd.md               데이터 모델링
-│   ├── 06-api-spec.md          REST API 명세 (FE↔BE 계약)
-│   ├── 07-ai-ready.md          프롬프트와 입출력 JSON Schema
-│   ├── adr/                    기술 결정 기록
-│   └── checklist.md            3일 로드맵
-├── CONTRIBUTING.md         협업 규칙 — 사람이 읽는다
-├── AGENTS.md               에이전트 작업 규칙 — Codex·Cursor 등이 읽는다
-├── CLAUDE.md               AGENTS.md와 같은 내용. Claude Code가 읽는다
-├── .github/                Issue·PR 템플릿, PR 규칙 검사
-├── .githooks/              main 직접 push 차단
-└── scripts/setup-git-hooks clone 후 한 번 실행
-```
+| 폴더 | 무엇 |
+| --- | --- |
+| [`frontend/`](frontend/) | React + TypeScript 화면. 화면 13개와 챗봇 모달, AI 폴링 훅(`useAiJob`), 화면 단독 개발용 Mock(`VITE_USE_MOCK`) |
+| [`backend/`](backend/) | Spring Boot API 서버. 도메인별 패키지(`trip`, `checklist`, `photo`, `ai`, `master` 등)와 Mock 응답(`src/main/resources/mock/`) |
+| [`database/`](database/) | `schema.sql`, `seed.sql`, 마이그레이션, 데모 짐 사진 2장 |
+| [`docs/`](docs/) | 설계 문서 01~07, 기능정의서, ADR, 다이어그램 |
+| [`scripts/`](scripts/) | git 훅 설정, DB 비밀번호 입력, DB 확인·적용 |
+| [`.github/`](.github/) | CI 4종, Issue·PR 템플릿, CODEOWNERS |
 
-데이터베이스 서버는 클라우드(Supabase 또는 Neon)에 둔다. 저장소에는 스키마
-정의만 두고 데이터 파일은 두지 않는다.
+## 시작하기
 
-> **DB 프로젝트 생성은 지금 해도 되지만, `schema.sql` 작성·실행은
-> 기능 명세·유저플로우·와이어프레임([`docs/01`](docs/01-service-plan.md) ·
-> [`02`](docs/02-use-case.md) · [`03`](docs/03-wireframe.md)) 확정 후에 한다.**
-> 계정 만들고 연결 문자열을 받는 것은 주제와 무관하지만, 테이블은 화면과
-> 유스케이스를 따라가야 하기 때문이다.
-
-## 팀원 온보딩
-
-초대를 받았다면 **1번부터 순서대로** 따라간다. 1~5번은 10분, 6번(도구 설치)은
-다운로드 시간에 달렸다.
-
-> 첫 PR을 열기 전에 [`CONTRIBUTING.md`](CONTRIBUTING.md)의 브랜치·제목 규칙을
-> 확인한다. **CI가 검사하므로 안 맞으면 PR이 빨간불로 막힌다.**
-
-### 1. 저장소 받고 훅 켜기
+Node.js 20.19 이상(또는 22.12 이상)과 JDK 21이 필요하다. 백엔드를 띄우려면 PostgreSQL 접속 정보도 있어야 한다.
 
 ```bash
 git clone https://github.com/SangMyeong5426/skala-mini-ai-web-service.git
 cd skala-mini-ai-web-service
 ./scripts/setup-git-hooks
-```
-
-Windows에서 마지막 줄이 실행되지 않으면 **Git Bash**를 열고
-`sh scripts/setup-git-hooks`를 실행한다. PowerShell·CMD에서는 동작하지 않는다.
-
-성공하면 아래 두 줄이 출력된다.
-
-```text
-Git hooks 활성화: .githooks
-커밋 템플릿 활성화: .gitmessage
-```
-
-**이 단계를 건너뛰면 `main` 보호가 동작하지 않는다.** 실수로 `main`에 직접
-push하면 되돌리기 번거롭다. 전원이 반드시 한 번 실행한다.
-
-### 2. 내 역할 확인
-
-[`docs/00-team.md`](docs/00-team.md)에서 자기 R&R을 확인한다.
-**R&R 분담 자체가 채점 항목이다.** 비어 있는 역할이 있으면 팀에 알린다.
-
-### 3. 규칙 읽기 (5분)
-
-[`CONTRIBUTING.md`](CONTRIBUTING.md)를 한 번 읽는다. 브랜치 이름과 PR 제목에
-규칙이 있고 **CI가 자동으로 검사한다.** 안 맞으면 PR이 빨간불로 막힌다.
-
-AI 코딩 에이전트를 쓴다면 규칙이 이미 저장소에 들어 있어서 따로 설정할 것이
-없다. [`AGENTS.md`](AGENTS.md)를 Codex·Cursor 등이, [`CLAUDE.md`](CLAUDE.md)를
-Claude Code가 읽는다. **두 파일은 같은 내용이고, 한쪽을 고치면 다른 쪽도 함께
-고쳐야 한다** — 안 맞으면 `Docs Sync` 검사가 실패한다.
-
-### 4. 내 역할 문서 읽기
-
-| 역할 | 먼저 읽을 것 | 첫 작업 |
-| --- | --- | --- |
-| PM | [`docs/checklist.md`](docs/checklist.md) | 3일 일정 점검, Issue 생성 |
-| Product/UX Designer | [`docs/01`](docs/01-service-plan.md) · [`02`](docs/02-use-case.md) · [`03`](docs/03-wireframe.md) | 아이디어·페르소나 정리 |
-| Data Architect | [`docs/05-erd.md`](docs/05-erd.md) · [`database/`](database/) | `01`~`03` 확정 후 ERD 초안 → `schema.sql` |
-| API Architect | [`docs/06`](docs/06-api-spec.md) · [`07`](docs/07-ai-ready.md) | 엔드포인트 목록 초안 |
-| Frontend Developer | [`frontend/README.md`](frontend/README.md) · [`docs/03`](docs/03-wireframe.md) | 와이어프레임 작성 → 확정 후 화면·라우팅 |
-| Backend Developer | [`backend/README.md`](backend/README.md) · [`ADR 0001`](docs/adr/0001-backend-stack.md) | `./gradlew build` 확인 → `02`·`06` 확정 후 API 구현 |
-| DevOps & Integration | [`CONTRIBUTING.md`](CONTRIBUTING.md) · `.github/` | `CODEOWNERS` 채우기 |
-
-### 5. 환경 파일 만들기 (전원)
-
-```bash
 cp -n frontend/.env.example frontend/.env
 cp -n backend/.env.example backend/.env
 ```
 
-**`-n` 을 빼지 않는다.** 그냥 `cp` 는 이미 있는 `.env` 를 **말없이 덮어쓴다.**
-접속 정보를 채워 둔 뒤에 이 명령을 다시 실행하면 값이 통째로 사라진다.
-`-n` 은 파일이 이미 있으면 아무것도 하지 않는다.
+> [!IMPORTANT]
+> `cp`에서 `-n`을 빼지 않는다. 이미 채운 `.env`를 덮어쓴다. `backend/.env`의 `DATABASE_URL`은 형식 예시(`jdbc:postgresql://HOST:5432/DBNAME`)라 그대로는 백엔드가 뜨지 않는다. 비밀번호는 `./scripts/db-password`로 넣으면 화면과 셸 기록에 남지 않는다.
 
-**`.env` 는 커밋되지 않는다.** DB 접속 정보는 저장소가 아니라 **팀 채널로**
-받아서 각자 채운다. **프런트·백엔드 둘 다 만든다** — 프런트는
-`VITE_API_BASE_URL` 하나뿐이라 예시값 그대로 두면 되고, 백엔드만 채우면 된다.
+| 순서 | 무엇 | 명령 | 주소 |
+| --- | --- | --- | --- |
+| 1 | 백엔드 | `cd backend && ./gradlew bootRun` | <http://localhost:8080> |
+| 1' | 백엔드(DB 없이, H2) | `cd backend && ./gradlew bootTestRun --args='--spring.profiles.active=test'` | <http://localhost:8080> |
+| 2 | 화면 | `cd frontend && npm install && npm run dev` | <http://localhost:5173> |
 
-**복사만 하면 백엔드는 뜨지 않는다.** `.env.example` 의 `DATABASE_URL` 은
-`jdbc:postgresql://HOST:5432/DBNAME` 이라는 **형식 예시**라 실제 호스트가 아니다.
-이대로 `./gradlew bootRun` 을 하면 자바 스택트레이스가 길게 나온다.
+- 로컬에 임시 DB가 필요하면 [`database/README.md`](database/README.md)의 Docker 절차(`postgres:17-alpine`, 포트 55432)를 따른다.
+- 데모 계정과 시드는 [`backend/README.md`](backend/README.md)와 [`database/seed.sql`](database/seed.sql)에 있다.
+- 실제 AI로 시연하려면 `backend/.env`에 `AI_PROVIDER=openai`와 `AI_API_KEY`를 넣는다. 화면은 `frontend/.env`의 `VITE_USE_MOCK=false`(기본값)여야 백엔드를 부른다.
 
-팀 채널에서 받은 값으로 세 줄을 채운다. 앞의 두 줄은 비밀이 아니라 그대로 붙여넣고,
-비밀번호는 아래 스크립트로 넣는다 — **화면에 보이지 않고 셸 기록에도 남지 않는다.**
+> [!WARNING]
+> `./scripts/db-apply`는 팀 공용 DB의 테이블을 지우고 다시 만든다. 혼자 실행하지 않는다. OpenAI 호출은 과금되므로 키는 `backend/.env`에만 둔다.
 
-```bash
-./scripts/db-password   # DATABASE_PASSWORD 입력
-./scripts/check-db      # 접속·테이블·시드 확인
-```
-
-`./scripts/check-db` 가 테이블 10개와 시드를 보여주면 준비가 끝난 것이다.
-
-> **`./scripts/db-apply` 는 실행하지 않는다.** 팀 공용 DB의 테이블을 지우고 다시
-> 만들기 때문에 **다른 사람 작업이 사라진다.** 스키마를 처음 넣을 때 한 번만
-> 쓰고, 그 뒤로는 `schema.sql` 이 바뀌었을 때 팀에 알리고 한 사람이 실행한다.
-
-### 6. 개발 도구 설치 (전원)
-
-**역할과 무관하게 5명 전원이 둘 다 설치한다.**
-
-| 도구 | 버전 | 확인 |
-| --- | --- | --- |
-| Node.js | **20.19+ 또는 22.12+** | `node -v` |
-| JDK (Temurin) | **21** | `java -version` |
-
-역할로 나누지 않는 이유는 셋이다. 2일차 FE↔BE 연동은 **양쪽을 동시에 띄워야**
-확인이 되고, BE·FE는 [서로 지원하기로](docs/00-team.md) 했으며, 3일차 데모는
-누구 PC에서든 돌아가야 한다. 둘 다 합쳐 15분이면 끝난다.
-
-#### JDK 설치
+### 실행 후 확인
 
 ```bash
-# macOS
-brew install --cask temurin@21
-
-# Windows (PowerShell)
-winget install EclipseAdoptium.Temurin.21.JDK
+curl -i http://localhost:8080/v3/api-docs        # 200이면 백엔드가 떴다
+curl -i http://localhost:8080/api/auth/session   # 로그인 전에도 200, 로그인 여부를 돌려준다
 ```
 
-설치 프로그램을 직접 받으려면 [adoptium.net](https://adoptium.net)에서 받는다.
-설치 후 확인한다.
-
-```bash
-java -version   # 21이 나와야 한다
-```
-
-#### Node.js 설치
-
-```bash
-# macOS
-brew install node
-
-# Windows (PowerShell)
-winget install OpenJS.NodeJS.LTS
-```
-
-직접 받으려면 [nodejs.org](https://nodejs.org). 설치 후 확인한다.
-
-```bash
-node -v   # v20.19 이상 또는 v22.12 이상. v21.x 는 안 된다
-```
-
-#### JDK를 프로젝트 폴더 안에 넣을 수는 없다
-
-`node_modules`처럼 저장소 안에 두는 방식은 **없다.** 각자 PC에 설치해야 한다.
-대신 **버전을 프로젝트가 강제하게** 만들 수는 있고, 그렇게 해 둔다.
-
-`start.spring.io`가 만들어 주는 `build.gradle`에 아래가 이미 들어 있다. **지우지 않는다.**
-
-```gradle
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-}
-```
-
-이러면 누가 JDK 17이나 25를 깔았어도 **컴파일은 21 기준으로** 돈다. 팀원 간 버전이
-어긋나서 나는 오류가 사라진다.
-
-맞는 버전이 없을 때 Gradle이 자동으로 받아 오게 하는 플러그인도 **이미 넣어 뒀다.**
-`backend/settings.gradle` 에 들어 있다. **지우지 않는다.**
-
-```gradle
-plugins {
-    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
-}
-```
-
-> **그래도 JDK 설치를 건너뛸 수는 없다.** `./gradlew` 자체가 자바로 돌기 때문에
-> Gradle을 띄울 JVM이 먼저 있어야 한다. toolchain은 *컴파일 버전을 맞춰 주는 것*이지
-> *설치를 대신해 주는 것*이 아니다.
-
-IntelliJ IDEA를 쓴다면 `File → Project Structure → SDKs → Download JDK`로 IDE가
-받아 주게 할 수도 있다. 단 터미널에서 `./gradlew`를 쓰려면 시스템에도 있어야 한다.
-
-### 막혔을 때
+Swagger UI는 <http://localhost:8080/swagger-ui.html>이다.
 
 | 증상 | 해결 |
 | --- | --- |
-| `./scripts/setup-git-hooks: Permission denied` | Git Bash에서 `sh scripts/setup-git-hooks` |
-| `bad interpreter: /bin/sh^M` | 줄바꿈 문제. 다시 clone하면 `.gitattributes`가 잡아 준다 |
-| push할 때 `main 브랜치로 직접 push할 수 없습니다` | **정상 동작이다.** 작업 브랜치를 만들고 PR로 올린다 |
-| PR에서 `브랜치 이름 규칙 위반` | 규칙에 맞는 새 브랜치를 만들어 옮긴다 |
-| PR에서 `PR 제목은 Conventional Commits 형식이어야 합니다` | 제목을 `type(scope): 요약`으로 고친다. 제목만 고쳐도 자동 재검사된다 |
-| FE에서 API 호출이 CORS 오류 | 백엔드 `.env`의 `CORS_ALLOWED_ORIGINS`에 `http://localhost:5173`이 있는지 확인 |
-| 서버가 `.env`가 없다고 뜸 | 5번 단계를 건너뛴 것이다 |
-| `bootRun` 이 `PSQLException: 연결 시도가 실패했습니다` | `.env` 의 `DATABASE_URL` 이 예시값(`HOST:5432/DBNAME`) 그대로다. 팀 채널의 실제 값으로 채운다. 5번 단계 |
-| `./scripts/check-db` 가 `jdbc: 접두사가 없습니다` | 접속 문자열을 그대로 붙여넣은 것이다. 앞에 `jdbc:` 를 붙인다 |
-| `./scripts/check-db` 가 `테이블 0 개` | 스키마가 아직 안 들어갔다. **혼자 `db-apply` 하지 말고 팀에 알린다** |
-| `./gradlew`가 `JAVA_HOME` 오류 | JDK 미설치 또는 경로 미설정. 6번 단계 |
-| Gradle이 `Could not find a Java installation` | JDK 21이 없다. `settings.gradle`의 foojay가 받아 오지만, 오래 걸리면 6번 단계로 직접 설치한다 |
-| 30분 이상 막힘 | **팀 채널에 올린다.** 3일 중 30분은 크다 |
+| `bootRun`이 `PSQLException`으로 멈춘다 | `DATABASE_URL`이 예시값 그대로다. 실제 접속 정보로 채운다 |
+| `./scripts/check-db`가 `jdbc: 접두사가 없습니다` | 대시보드의 `postgresql://` 주소를 그대로 넣었다. `jdbc:postgresql://` 형식으로 바꾼다 |
+| 화면에서 CORS 오류 | `CORS_ALLOWED_ORIGINS`에 `http://localhost:5173`이 있는지 본다 |
+| 8080 포트가 이미 쓰인다 | `bootTestRun`이면 `--server.port=18080`을 더하고 주소의 포트를 바꾼다 |
+| 사진이 깨진다 | 백엔드가 떠 있어야 Vite가 `/uploads`를 8080으로 넘긴다. Mock 모드에서는 `database/demo-photos/`를 내보낸다 |
 
-## 로컬 실행
+## 검증
 
-**스캐폴딩은 끝나 있다.** clone하고 6단계(도구 설치)까지 마치면 둘 다 뜬다.
-
-| | 실행 | 포트 | 비고 |
-| --- | --- | --- | --- |
-| Frontend | `cd frontend && npm install && npm run dev` | 5173 | Vite 8 · React 19 · TS 6 |
-| Backend | `cd backend && ./gradlew bootRun` | 8080 | `.env`의 `DATABASE_URL`이 있어야 뜬다 |
-
-`cd backend && ./gradlew build`는 **DB가 없어도 통과한다** (테스트는 인메모리 H2로 돈다).
-Swagger UI는 <http://localhost:8080/swagger-ui.html>.
-
-## 진행 상황
-
-[`docs/checklist.md`](docs/checklist.md)에서 관리한다.
-
-| 일차 | 목표 | 상태 |
+| 구성 요소 | 명령 | 무엇을 검증하나 |
 | --- | --- | --- |
-| 1일차 | 서비스 기획 & Architecture 정의 | 진행 중 |
-| 2일차 | 시스템 설계 및 Scaffolding | — |
-| 3일차 | 설계 검증 및 최종 발표 (15:00) | — |
+| `backend/` | `./gradlew build` | H2로 컨텍스트, API 30개, AI Mock·OpenAI 응답 검증, 규칙 엔진, 세션·CSRF·소유권 테스트. 외부 서비스가 필요 없다 |
+| `backend/` | `./gradlew test --tests '*RealOpenAiSmokeTest*' -Dai.smoke=true` | 실제 OpenAI 호출 수동 점검. 과금되며, 이 값을 주지 않으면 건너뛴다 |
+| `frontend/` | `npm ci && npm run build && npm run lint` | `tsc -b` 타입 검사, Vite 빌드, oxlint |
+| 저장소 | PR마다 CI | 브랜치 이름·PR 제목 규칙, `AGENTS.md`와 `CLAUDE.md` 일치 |
+
+## 측정 기록
+
+레포 문서에 남은 실행 기록만 옮긴다. 인식률이나 오탐률은 재지 않았다.
+
+| 무엇 | 결과 | 출처 |
+| --- | --- | --- |
+| 실제 비전 모델로 데모 사진 인식 | 사진 2장에서 물품 12개, 실패 0장. `missingInfo`는 태블릿(배터리 정격)과 튜브형 화장품(용량)에만 붙었다. Gemini의 OpenAI 호환 엔드포인트로 돌린 2026-09-03 기록이다 | [`docs/ai-photo-recognition.md`](docs/ai-photo-recognition.md) §7 |
+| 준비물 추천에 날씨를 더한 효과 | 도쿄 3박 4일 입력에서 날씨 없이 후보 5개, 날씨를 더하면 10개(경량 패딩, 긴팔 셔츠 추가) | 같은 문서 §7 |
+| 실제 OpenAI HTTP E2E | `gpt-4o-mini`로 사진 업로드 → `202` → 폴링 → 감지 4개 저장 → `PHOTO / PREPARED` 4개 자동 등록 통과 | [`backend/SETUP.md`](backend/SETUP.md) 8절 |
+
+> [!NOTE]
+> 측정은 사진 2장, 입력 1건이다. 신뢰도 구간 경계값(0.80, 0.50)은 초기값이다.
+
+## 설계 산출물
+
+| 문서 | 내용 |
+| --- | --- |
+| [`docs/functional-specification.md`](docs/functional-specification.md) | 기능정의서와 로그인 필수 결정 |
+| [`docs/01-service-plan.md`](docs/01-service-plan.md) | 한 줄 정의, 페르소나, 범위 |
+| [`docs/02-use-case.md`](docs/02-use-case.md) | Use-Case 10개와 AI 확장 지점 |
+| [`docs/03-wireframe.md`](docs/03-wireframe.md) | 화면 흐름과 화면별 사양 |
+| [`docs/04-architecture.md`](docs/04-architecture.md) | 시스템 구조, 인증·소유권 책임, AI-Ready 적용 지점 |
+| [`docs/05-erd.md`](docs/05-erd.md) | 데이터 모델과 정규화 검토 |
+| [`docs/06-api-spec.md`](docs/06-api-spec.md) | REST API 명세(FE·BE 계약) |
+| [`docs/07-ai-ready.md`](docs/07-ai-ready.md) | AI 작업 4종의 프롬프트와 입출력 JSON Schema |
+| [`docs/ai-photo-recognition.md`](docs/ai-photo-recognition.md) | 사진 인식 AI 발표 정리와 실행 결과 |
+| [`docs/adr/`](docs/adr/) | 기술 결정 기록(백엔드 스택, 프런트엔드 스택, AI 작업 엔드포인트) |
+| [`docs/checklist.md`](docs/checklist.md) | 3일 로드맵 진행 체크리스트 |
+
+팀이 PlantUML로 그린 설계 그림이다. 원본(`.puml`)과 SVG는 [`docs/images/`](docs/images/)에 있다.
+
+<details>
+<summary>Use-Case · User Flow · 와이어프레임 · 시스템 아키텍처</summary>
+
+<img src="docs/images/02-usecase.png" alt="Use-Case 다이어그램" width="100%">
+
+<img src="docs/images/03-userflow.png" alt="사용자 흐름도" width="100%">
+
+<img src="docs/images/03-wireframe-s00-s06.png" alt="S-00부터 S-06까지 와이어프레임" width="100%">
+
+<img src="docs/images/04-architecture.png" alt="PlantUML 시스템 아키텍처" width="100%">
+
+</details>
+
+### 다음에 할 것
+
+레포 문서에 적힌 것만 옮긴다.
+
+- AI 작업 실행에 영속 작업 큐를 두고, 재시작 때 `PENDING` 작업을 되살리고, AI 호출과 DB 트랜잭션을 나눈다. 지금은 응답을 기다리는 동안 DB 커넥션 하나가 묶인다(풀 기본 5개).
+- 인식 정확도를 재고 신뢰도 경계값을 조정한다. 비용 확인용으로 `ai_jobs`에 토큰 수 칸을 더한다.
+- S-07 무게 상세로 들어가는 경로와, S-08에서 모자란 정보를 채워 다시 판정받는 길은 정하지 않았다(`docs/03-wireframe.md`).
 
 ## 팀
 
-[`docs/00-team.md`](docs/00-team.md) 참조. R&R 분담도 채점 대상이다.
+| 이름 | 역할 |
+| --- | --- |
+| 박상명 | PM, DevOps & Integration, API Architect, Frontend Developer |
+| 최인서 | Data Architect, API Architect, Backend Developer |
+| 손현아 | Data Architect, API Architect, Backend Developer |
+| 문성도 | Product/UX Designer, Frontend Developer, Backend Developer |
+| 박현수 | Data Architect, Frontend Developer, Product/UX Designer |
 
-## 결정 대기 중
+역할별 책임과 담당 산출물은 [`docs/00-team.md`](docs/00-team.md)에 있다.
 
-| 항목 | 문서 | 기한 |
-| --- | --- | --- |
-| 서비스 아이디어 | [`docs/01-service-plan.md`](docs/01-service-plan.md) | 1일차 |
-| 데이터베이스 (Supabase / Neon) | — | 1일차 |
+### 협업 규칙
 
-## 확정된 결정
+- `main`은 보호돼 있다. 작업마다 `<type>/<소문자-kebab-case>` 브랜치를 만들고 PR로 올린다. `.githooks/pre-push`가 `main` 직접 push를 막는다.
+- PR 제목은 `type(scope): 요약` 형식이고 CI(PR Policy)가 브랜치 이름과 함께 검사한다. 머지는 Squash merge만 쓴다.
+- 리뷰 대화를 해결해야 머지된다. 승인은 필수가 아니다. 폴더별 담당자는 [`.github/CODEOWNERS`](.github/CODEOWNERS)에 있다.
+- 자세한 규칙은 [`CONTRIBUTING.md`](CONTRIBUTING.md), AI 코딩 도구용 규칙은 [`AGENTS.md`](AGENTS.md)(`CLAUDE.md`와 같은 문서)에 있다.
 
-| 항목 | 결정 | 문서 |
-| --- | --- | --- |
-| 백엔드 스택 | Java 21 / Spring Boot 4.1.1 · 포트 `8080` | [ADR 0001](docs/adr/0001-backend-stack.md) |
-| 프런트엔드 스택 | React + TypeScript (Vite) · 포트 `5173` | [ADR 0002](docs/adr/0002-frontend-stack.md) |
-| AI 작업 엔드포인트 | `POST /api/ai-jobs` 하나 + `job_type` | [ADR 0003](docs/adr/0003-ai-job-endpoint.md) |
-| 사진 저장 | 로컬 디렉터리 (`UPLOAD_DIR`) — 데모가 네트워크에 묶이지 않게 | `backend/.env.example` |
-| 날씨 | Open-Meteo · **API 키 불필요** · 16일 예보 + 계절 예보 7개월 | `backend/.env.example` |
-| 인증 | 로그인 필수 설계 확정. 가입은 닉네임·아이디·비밀번호·이메일, 로그인은 아이디·비밀번호. 코드·SQL 반영은 후속 작업 | [기능정의서](docs/functional-specification.md) · [06-api-spec.md](docs/06-api-spec.md) |
+## 개발 타임라인
 
-> React 사용 가능 여부는 1일차에 확인했다. 사용해도 된다.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/timeline-dark.png">
+  <img src="docs/images/timeline.png" alt="개발 타임라인 gantt. 2026-09-02 00:23부터 09-04 14:27까지 main 커밋 60건을 설계 문서, 데이터베이스, 백엔드, 화면, 저장소 설정·CI 레인에 놓았다" width="100%">
+</picture>
+
+- main 브랜치 git 기록으로 그렸다(2026-09-04 14:27, 커밋 `b5d22a44` 기준). 커밋 60건 가운데 55건이 PR Squash merge이고 5건은 첫날 저장소를 세운 직접 커밋이다.
+- 레인은 커밋이 바꾼 최상위 폴더로 나눴다. `docs/`와 `README.md`는 설계 문서, `.github/`·`.githooks/`·`scripts/`·`AGENTS.md`·`CLAUDE.md`·`CONTRIBUTING.md` 같은 루트 설정은 저장소 설정·CI로 센다. 여러 폴더를 바꾼 커밋은 각 레인에 한 번씩 센다.
+- 막대는 그 레인의 첫 커밋부터 마지막 커밋까지이고, 눈금 하나가 커밋 한 건이다. 레인 아래 이름은 그 레인에 커밋한 사람이다.
