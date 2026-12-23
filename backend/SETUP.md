@@ -62,7 +62,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 ```
 
 Windows PowerShell에서는 `./gradlew` 대신 `.\gradlew.bat`를 사용한다.
-JDK 설치 절차는 [루트 README](../README.md#6-개발-도구-설치-전원)를 참고한다.
+필요한 도구와 버전은 [루트 README의 "시작하기"](../README.md#시작하기)를 참고한다.
 
 ## 3. 처음 실행하기
 
