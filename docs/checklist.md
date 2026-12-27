@@ -56,7 +56,7 @@
 - [x] 저장소 구조 및 협업 설정 (이 저장소)
 - [x] GitHub 저장소 생성 및 push
 - [x] 팀원 전원 Collaborator 초대 — 5명 전원 `write` 권한, 수락 완료
-- [x] 전원 [README "팀원 온보딩"](../README.md#팀원-온보딩) 1~6단계 완료 — 2026-09-03
+- [x] 전원 README "팀원 온보딩"(지금의 [시작하기](../README.md#시작하기)) 1~6단계 완료 — 2026-09-03
 - [x] `.github/CODEOWNERS` 주석 해제 및 실제 GitHub ID 반영
 - [x] ~~PM·DevOps 백업 지정~~ — **하지 않기로** (2026-09-03). 3일차 피크는 PM 이 그대로 맡는다
 - [x] **백엔드 스택 결정** → [ADR 0001](adr/0001-backend-stack.md) · Java 21 / Spring Boot 4.1.1

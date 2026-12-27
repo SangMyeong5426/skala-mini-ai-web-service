@@ -82,7 +82,7 @@
 
 - [x] `.github/CODEOWNERS`의 주석을 풀고 위 표의 GitHub ID로 교체
 - [x] 팀원 전원 저장소 Collaborator 초대 — 5명 전원 `write` 권한, 수락 완료
-- [ ] 전원 [README의 "팀원 온보딩"](../README.md#팀원-온보딩) 1~6단계 완료
+- [ ] 전원 README "팀원 온보딩"(지금의 [시작하기](../README.md#시작하기)) 1~6단계 완료
 - [ ] PM·DevOps 백업 지정 (위 "확인이 필요한 편중")
 
 ## 연락
